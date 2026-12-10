@@ -103,8 +103,8 @@ async function sendMessage(){
   const data=await response.json();
   loading.textContent=data.reply;
  }catch(e){
-  loading.textContent='ИИ пока не подключён. Следующий этап — настройка собственного сервера и подключение ИИ.';
- }
+  loading.textContent='Ошибка подключения: '+e.message;
+}
  chat.scrollTop=chat.scrollHeight;
 }
 
