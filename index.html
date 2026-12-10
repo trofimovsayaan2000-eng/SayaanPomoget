@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10111a">
+<title>SayaanPomoget</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10111a;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+ height:100dvh;display:flex;flex-direction:column;
+}
+header{
+ padding:22px 20px;border-bottom:1px solid #292b38;
+ font-size:22px;font-weight:750;
+}
+header span{color:#a78bfa}
+main{
+ flex:1;overflow:auto;padding:22px 18px;
+ display:flex;flex-direction:column;gap:18px;
+}
+.welcome{text-align:center;margin:auto 0}
+.logo{
+ width:65px;height:65px;border-radius:22px;
+ background:linear-gradient(135deg,#8b5cf6,#4f46e5);
+ display:grid;place-items:center;font-size:30px;
+ margin:0 auto 20px;
+}
+h1{font-size:27px;margin:10px 0}
+p{color:#a5a5b5;line-height:1.5}
+.message{
+ padding:14px 16px;border-radius:18px;
+ max-width:88%;line-height:1.5;white-space:pre-wrap;
+}
+.user{background:#6044bb;align-self:flex-end}
+.bot{background:#202230;align-self:flex-start}
+footer{padding:12px 14px 22px;border-top:1px solid #292b38}
+.inputbox{
+ display:flex;gap:9px;background:#202230;
+ border:1px solid #38394a;border-radius:18px;padding:7px;
+}
+input{
+ flex:1;min-width:0;background:transparent;border:0;
+ outline:0;color:white;font-size:16px;padding:10px;
+}
+button{
+ border:0;border-radius:13px;background:#8056e8;
+ color:white;font-size:19px;padding:0 17px;
+}
+small{display:block;text-align:center;color:#77778a;margin-top:10px}
+</style>
+</head>
+<body>
+<header>✦ <span>Sayaan</span>Pomoget</header>
+<main id="chat">
+ <div class="welcome" id="welcome">
+  <div class="logo">✦</div>
+  <h1>Чем могу помочь?</h1>
+  <p>Твой личный ИИ-помощник.<br>Задавай любые вопросы.</p>
+ </div>
+</main>
+<footer>
+ <div class="inputbox">
+  <input id="question" placeholder="Напиши свой вопрос..." autocomplete="off">
+  <button onclick="sendMessage()">➤</button>
+ </div>
+ <small>SayaanPomoget · Личный помощник</small>
+</footer>
+<script>
+const input=document.getElementById('question');
+const chat=document.getElementById('chat');
+
+function addMessage(text,type){
+ const el=document.createElement('div');
+ el.className='message '+type;
+ el.textContent=text;
+ chat.appendChild(el);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+async function sendMessage(){
+ const question=input.value.trim();
+ if(!question)return;
+ document.getElementById('welcome')?.remove();
+ input.value='';
+ addMessage(question,'user');
+
+ const loading=document.createElement('div');
+ loading.className='message bot';
+ loading.textContent='Думаю...';
+ chat.appendChild(loading);
+
+ try{
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:question})
+  });
+  if(!response.ok)throw new Error('Сервер недоступен');
+  const data=await response.json();
+  loading.textContent=data.reply;
+ }catch(e){
+  loading.textContent='ИИ пока не подключён. Следующий этап — настройка собственного сервера и подключение ИИ.';
+ }
+ chat.scrollTop=chat.scrollHeight;
+}
+
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter')sendMessage();
+});
+</script>
+</body>
+</html>
